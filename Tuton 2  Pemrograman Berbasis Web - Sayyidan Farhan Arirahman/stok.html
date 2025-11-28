@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Stok Bahan Ajar</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/vue@2/dist/vue.js"></script>
+</head>
+<body>
+  <div id="app" class="container">
+    <h1>Stok Bahan Ajar - SITTA</h1>
+    <div class="controls">
+      <label>UT-Daerah:
+        <select v-model="filter.upbjj">
+          <option value="">Semua</option>
+          <option v-for="u in upbjjList" :key="u" :value="u">{{u}}</option>
+        </select>
+      </label>
+      <label v-if="filter.upbjj">Kategori:
+        <select v-model="filter.kategori">
+          <option value="">Semua</option>
+          <option v-for="k in kategoriList" :key="k" :value="k">{{k}}</option>
+        </select>
+      </label>
+      <label>Filter Reorder:
+        <select v-model="filter.reorder">
+          <option value="">Semua</option>
+          <option value="belowSafety">&lt; Safety</option>
+          <option value="zero">= 0</option>
+        </select>
+      </label>
+      <label>Sort By:
+        <select v-model="sort.by">
+          <option value="">Default</option>
+          <option value="judul">Judul</option>
+          <option value="qty">Stok</option>
+          <option value="harga">Harga</option>
+        </select>
+        <button @click="toggleSortOrder">Toggle ↑↓</button>
+      </label>
+      <button @click="resetFilters">Reset</button>
+      <button @click="showAdd = !showAdd">{{ showAdd ? 'Tutup' : 'Tambah Bahan Ajar' }}</button>
+    </div>
+
+    <div v-if="showAdd" class="card add-form">
+      <h3>Tambah Bahan Ajar Baru</h3>
+      <form @submit.prevent="addItem">
+        <label>Kode: <input v-model="newItem.kode" required></input></label>
+        <label>Judul: <input v-model="newItem.judul" required></input></label>
+        <label>Kategori:
+          <select v-model="newItem.kategori" required>
+            <option v-for="k in kategoriList" :key="k" :value="k">{{k}}</option>
+          </select>
+        </label>
+        <label>UPBJJ:
+          <select v-model="newItem.upbjj" required>
+            <option v-for="u in upbjjList" :key="u" :value="u">{{u}}</option>
+          </select>
+        </label>
+        <label>Lokasi Rak: <input v-model="newItem.lokasiRak" required></input></label>
+        <label>Harga: <input v-model.number="newItem.harga" type="number" required></input></label>
+        <label>Qty: <input v-model.number="newItem.qty" type="number" required></input></label>
+        <label>Safety: <input v-model.number="newItem.safety" type="number" required></input></label>
+        <label>Catatan (HTML): <input v-model="newItem.catatanHTML"></input></label>
+        <div class="form-actions">
+          <button type="submit">Simpan</button>
+        </div>
+      </form>
+    </div>
+
+    <table class="stock-table">
+      <thead>
+        <tr>
+          <th>Kode</th><th>Judul</th><th>Kategori</th><th>UPBJJ</th><th>Lokasi Rak</th><th>Harga</th><th>Qty</th><th>Safety</th><th>Status</th><th>Catatan</th><th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr v-for="(item, idx) in processedList" :key="item.kode">
+          <td>{{item.kode}}</td>
+          <td>{{item.judul}}</td>
+          <td>{{item.kategori}}</td>
+          <td>{{item.upbjj}}</td>
+          <td>{{item.lokasiRak}}</td>
+          <td>{{ formatCurrency(item.harga) }}</td>
+          <td>
+            <span v-if="editIndex !== idx">{{item.qty}}</span>
+            <input v-else type="number" v-model.number="editItem.qty">
+          </td>
+          <td>{{item.safety}}</td>
+          <td>
+            <span :class="statusClass(item)">
+              {{ statusText(item) }}
+            </span>
+          </td>
+          <td v-html="item.catatanHTML"></td>
+          <td>
+            <button v-if="editIndex !== idx" @click="startEdit(idx,item)">Edit</button>
+            <button v-else @click="saveEdit(idx)">Simpan</button>
+            <button @click="remove(idx)">Hapus</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Jumlah Items: {{ processedList.length }}</h3>
+  </div>
+
+  <script src="js/dataBahanAjar.js"></script>
+  <script src="js/stok-app.js"></script>
+</body>
+</html>
